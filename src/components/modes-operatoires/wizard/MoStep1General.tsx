@@ -168,6 +168,35 @@ export default function MoStep1General({ state, update, onNext, isSaving }: MoWi
         </div>
       </div>
 
+      {/* Entreprise — améliore les suggestions IA */}
+      <div className="mt-6 rounded-xl border border-dashed border-gray-200 bg-gray-50 p-4">
+        <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-gray-400">
+          Entreprise (optionnel — améliore les suggestions IA)
+        </p>
+        <div className="flex flex-col gap-3">
+          <input
+            value={state.companyName}
+            onChange={(e) => update({ companyName: e.target.value })}
+            placeholder="Nom de l'entreprise — ex: Atexia Projets"
+            className="w-full rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm outline-none focus:border-orange-300"
+          />
+          <div className="grid grid-cols-2 gap-3">
+            <input
+              value={state.sector}
+              onChange={(e) => update({ sector: e.target.value })}
+              placeholder="Secteur — ex: BTP électrique"
+              className="rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm outline-none focus:border-orange-300"
+            />
+            <input
+              value={state.city}
+              onChange={(e) => update({ city: e.target.value })}
+              placeholder="Ville — ex: Lyon"
+              className="rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm outline-none focus:border-orange-300"
+            />
+          </div>
+        </div>
+      </div>
+
       <div className="flex justify-end">
         <button
           onClick={() => onNext()}

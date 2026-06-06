@@ -19,6 +19,9 @@ interface Props {
 
 export type MoWizardState = Omit<ModeOperatoire, 'id' | 'userId' | 'createdAt' | 'updatedAt'> & {
   savedDocId?: string;
+  companyName: string;
+  sector: string;
+  city: string;
 };
 
 export interface MoWizardStepProps {
@@ -54,6 +57,9 @@ function makeEmptyState(): MoWizardState {
     revisions: [{ id: crypto.randomUUID(), version: 'V1.0', date: new Date().toISOString().split('T')[0], auteur: '', nature: 'Création du document' }],
     revisionFrequency: 'Annuelle',
     status: 'brouillon',
+    companyName: '',
+    sector: '',
+    city: '',
   };
 }
 

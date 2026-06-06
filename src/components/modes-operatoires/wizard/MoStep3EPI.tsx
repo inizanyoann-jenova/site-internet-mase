@@ -31,6 +31,9 @@ export default function MoStep3EPI({ state, update, onNext, onBack, isSaving, mo
         questionType: 'epi',
         operationType: state.operationType,
         title: state.title,
+        companyName: state.companyName || undefined,
+        sector: state.sector || undefined,
+        city: state.city || undefined,
       });
       try {
         const parsed = JSON.parse(result.suggestion) as Array<{ designation: string; norme?: string; obligatoire?: boolean }>;

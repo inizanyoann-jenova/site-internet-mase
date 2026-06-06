@@ -74,6 +74,9 @@ export default function MoStep2SSE({ state, update, onNext, onBack, isSaving, mo
         questionType: 'sse',
         operationType: state.operationType,
         title: state.title,
+        companyName: state.companyName || undefined,
+        sector: state.sector || undefined,
+        city: state.city || undefined,
       });
       try {
         const parsed = JSON.parse(result.suggestion) as Partial<ConsigneSSE>;
