@@ -1,3 +1,5 @@
+import { searchCompanyContext } from '../_shared/searchCompanyContext.ts';
+
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
@@ -29,22 +31,32 @@ Deno.serve(async (req: Request) => {
   }
 
   try {
-    const { description, sector, processType, companyName } = await req.json();
+    const { description, sector, processType, companyName, city } = await req.json();
 
     if (!description || !sector) {
       return new Response(
         JSON.stringify({ error: 'description et sector requis' }),
-        {
-          status: 400,
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        },
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
       );
     }
 
     const apiKey = Deno.env.get('MISTRAL_API_KEY');
     if (!apiKey) throw new Error('MISTRAL_API_KEY non configuré');
 
-    const prompt = `Tu es un expert QHSE et qualité spécialisé dans le référentiel MASE V2024.
+    // Phase 1 : recherche web (timeout 15s, optionnelle si companyName absent)
+    const context = companyName && companyName.trim()
+      ? await Promise.race([
+          searchCompanyContext(apiKey, companyName.trim(), sector, city ?? '').catch(() => ''),
+          new Promise<string>((resolve) => setTimeout(() => resolve(''), 15_000)),
+        ])
+      : '';
+
+    const contextBlock = context
+      ? `Contexte entreprise : "${context.slice(0, 400)}"\n\n`
+      : '';
+
+    // Phase 2 : génération des étapes
+    const prompt = `${contextBlock}Tu es un expert QHSE et qualité spécialisé dans le référentiel MASE V2024.
 Génère les étapes d'une procédure opérationnelle pour le processus suivant :
 - Description : "${description}"
 - Secteur d'activité : ${sector}
@@ -105,9 +117,7 @@ Règles :
       }),
     });
 
-    if (!response.ok) {
-      throw new Error(`Mistral API error: ${response.status}`);
-    }
+    if (!response.ok) throw new Error(`Mistral API error: ${response.status}`);
 
     const data = await response.json();
     const content = data.choices?.[0]?.message?.content ?? '';
@@ -126,18 +136,13 @@ Règles :
 
     return new Response(
       JSON.stringify({ steps }),
-      {
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      },
+      { headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
     );
   } catch (err) {
     console.error('generate-procedure-steps error:', err);
     return new Response(
       JSON.stringify({ error: String(err) }),
-      {
-        status: 500,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      },
+      { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
     );
   }
 });
