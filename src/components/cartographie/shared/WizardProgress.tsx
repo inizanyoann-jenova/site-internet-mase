@@ -16,7 +16,7 @@ export default function WizardProgress({ currentStep, totalSteps }: Props) {
       <div className="mb-2 flex items-center justify-between text-xs text-gray-500">
         <span>Étape {currentStep} sur {totalSteps}</span>
         <span className="font-semibold text-gray-700">
-          {STEP_LABELS[currentStep - 1]}
+          {STEP_LABELS[currentStep - 1] ?? ''}
         </span>
       </div>
       <div className="h-2 w-full overflow-hidden rounded-full bg-gray-200">

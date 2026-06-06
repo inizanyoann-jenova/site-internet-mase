@@ -1,4 +1,6 @@
 // src/components/cartographie/intro/IntroductionScreen.tsx
+import { Link } from 'react-router-dom';
+
 interface Props {
   onStart: () => void;
 }
@@ -30,7 +32,7 @@ export default function IntroductionScreen({ onStart }: Props) {
         className="flex items-center px-6 py-3"
         style={{ backgroundColor: 'var(--mase-primary)' }}
       >
-        <a href="/" className="text-lg font-bold text-white">MASE</a>
+        <Link to="/" className="text-lg font-bold text-white">MASE</Link>
       </nav>
 
       <div className="mx-auto max-w-2xl px-6 py-12">

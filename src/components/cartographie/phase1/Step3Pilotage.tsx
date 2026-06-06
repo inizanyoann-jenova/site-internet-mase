@@ -26,7 +26,7 @@ export default function Step3Pilotage({ state, update, onNext, onBack, isSaving 
     update({ processes: state.processes.filter((p) => p.id !== id) });
   };
 
-  const canNext = pilotage.length >= 1 && pilotage.every((p) => p.name.trim());
+  const canNext = pilotage.length >= 1 && pilotage.every((p) => p.name.trim() && p.pilotName.trim());
 
   return (
     <div className="rounded-xl bg-white p-8 shadow-sm">

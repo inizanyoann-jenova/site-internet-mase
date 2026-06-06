@@ -3,7 +3,7 @@ import React from 'react';
 import type { StepProps } from './Phase1Wizard';
 
 export default function Step1Company({ state, update, onNext, isSaving }: StepProps) {
-  const canNext = state.companyName.trim() && state.sector.trim() && state.sseManagerName.trim();
+  const canNext = state.companyName.trim() && state.sector.trim() && state.sseManagerName.trim() && state.sseManagerRole.trim();
 
   return (
     <div className="rounded-xl bg-white p-8 shadow-sm">

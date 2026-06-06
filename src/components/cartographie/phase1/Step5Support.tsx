@@ -58,6 +58,7 @@ export default function Step5Support({ state, update, onNext, onBack, isSaving }
               process={p}
               onChange={(updated) => updateProcess(p.id, updated)}
               onRemove={() => removeProcess(p.id)}
+              showRole
             />
             {realisation.length > 0 && (
               <div className="mt-3">

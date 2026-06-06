@@ -9,7 +9,7 @@ import { useCartographie } from '../hooks/useCartographie';
 import IntroductionScreen from '../components/cartographie/intro/IntroductionScreen';
 import Phase1Wizard from '../components/cartographie/phase1/Phase1Wizard';
 
-type Screen = 'loading' | 'no-access' | 'intro' | 'phase1';
+type Screen = 'loading' | 'no-access' | 'intro' | 'phase1' | 'error';
 
 export default function CartographieWizardPage() {
   const session = useContext(SessionContext) as Session | null;
@@ -27,6 +27,8 @@ export default function CartographieWizardPage() {
       setScreen(cartographie.map?.phase1Completed ? 'phase1' : 'intro');
       return;
     }
+    // Attendre que la map soit chargée pour savoir si phase1Completed avant de décider de l'écran
+    if (cartographie.isLoading) return;
     supabase
       .from('purchases')
       .select('id')
@@ -39,8 +41,43 @@ export default function CartographieWizardPage() {
         screenSet.current = true;
         if (!data) { setScreen('no-access'); return; }
         setScreen(cartographie.map?.phase1Completed ? 'phase1' : 'intro');
+      })
+      .catch(() => {
+        if (screenSet.current) return;
+        screenSet.current = true;
+        setScreen('error');
       });
   }, [session, navigate, cartographie.map, cartographie.isLoading]);
+
+  if (screen === 'loading' && cartographie.error) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center gap-4 px-6 text-center">
+        <p className="text-red-600">Erreur lors du chargement : {cartographie.error}</p>
+        <button
+          onClick={cartographie.refetch}
+          className="rounded-lg px-6 py-2 text-sm font-bold text-white"
+          style={{ backgroundColor: 'var(--mase-primary)' }}
+        >
+          Réessayer
+        </button>
+      </div>
+    );
+  }
+
+  if (screen === 'error') {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center gap-4 px-6 text-center">
+        <p className="text-red-600">Une erreur réseau est survenue. Veuillez vérifier votre connexion.</p>
+        <button
+          onClick={() => window.location.reload()}
+          className="rounded-lg px-6 py-2 text-sm font-bold text-white"
+          style={{ backgroundColor: 'var(--mase-primary)' }}
+        >
+          Réessayer
+        </button>
+      </div>
+    );
+  }
 
   if (screen === 'loading') {
     return (

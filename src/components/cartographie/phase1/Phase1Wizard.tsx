@@ -1,5 +1,6 @@
 // src/components/cartographie/phase1/Phase1Wizard.tsx
 import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import type { Session } from '@supabase/supabase-js';
 import type { ProcessMap, ProcessDefinition } from '../../../types/cartographie';
 import type { UseCartographieReturn } from '../../../hooks/useCartographie';
@@ -56,7 +57,7 @@ function mapToPhase1State(map: ProcessMap): Phase1State {
   return {
     companyName: map.companyName,
     sector: map.sector,
-    city: '',
+    city: map.cartographyData.city ?? '',
     headcount: map.headcount,
     sseManagerName: map.sseManagerName,
     sseManagerRole: map.sseManagerRole,
@@ -70,11 +71,14 @@ export default function Phase1Wizard({ session, cartographie }: Props) {
   const [step, setStep] = useState(1);
   const [state, setState] = useState<Phase1State>(EMPTY_STATE);
   const [isSaving, setIsSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   useEffect(() => {
     if (cartographie.map) {
       setState(mapToPhase1State(cartographie.map));
-      if (cartographie.map.phase1Completed) setStep(7);
+      // Ne forcer step=7 qu'au chargement initial (step===1), pas après chaque sauvegarde
+      // (sinon setStep(7) écraserait le passage à l'étape 8 après validation de l'étape 7)
+      if (cartographie.map.phase1Completed) setStep((s) => (s === 1 ? 7 : s));
     }
   }, [cartographie.map]);
 
@@ -85,6 +89,7 @@ export default function Phase1Wizard({ session, cartographie }: Props) {
     const next = patch ? { ...state, ...patch } : state;
     setState(next);
     setIsSaving(true);
+    setSaveError(null);
     try {
       const saved = await cartographie.saveMap({
         id: next.savedMapId,
@@ -94,19 +99,20 @@ export default function Phase1Wizard({ session, cartographie }: Props) {
         sseManagerName: next.sseManagerName,
         sseManagerRole: next.sseManagerRole,
         documentDate: next.documentDate,
-        cartographyData: { processes: next.processes },
-        phase1Completed: step === 8,
+        cartographyData: { processes: next.processes, city: next.city },
+        phase1Completed: step === 7,
         phase2Completed: false,
       });
       if (!next.savedMapId) {
         setState((prev) => ({ ...prev, savedMapId: saved.id }));
       }
+      setStep((s) => Math.min(s + 1, 8));
     } catch (e) {
       console.error('Erreur sauvegarde:', e);
+      setSaveError('Erreur lors de la sauvegarde. Veuillez réessayer.');
     } finally {
       setIsSaving(false);
     }
-    setStep((s) => Math.min(s + 1, 8));
   };
 
   const goBack = () => setStep((s) => Math.max(s - 1, 1));
@@ -119,9 +125,15 @@ export default function Phase1Wizard({ session, cartographie }: Props) {
         className="flex items-center justify-between px-6 py-3"
         style={{ backgroundColor: 'var(--mase-primary)' }}
       >
-        <a href="/" className="text-lg font-bold text-white">MASE</a>
+        <Link to="/" className="text-lg font-bold text-white">MASE</Link>
         <span className="text-sm text-white/70">{session.user.email}</span>
       </nav>
+
+      {saveError && (
+        <div className="bg-red-50 border-b border-red-200 px-6 py-2 text-sm text-red-700 text-center">
+          {saveError}
+        </div>
+      )}
 
       <div className="mx-auto max-w-2xl px-6 py-8">
         <div className="mb-8">

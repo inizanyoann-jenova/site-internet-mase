@@ -1,6 +1,7 @@
 // src/engine/cartographie/renderCartographyPdf.tsx
 import { Document, Page, Text, View, StyleSheet, pdf } from '@react-pdf/renderer';
 import type { ProcessDefinition } from '../../types/cartographie';
+import { sortRealisation } from './sortRealisation';
 
 export interface CartographyPdfProps {
   processes: ProcessDefinition[];
@@ -10,38 +11,6 @@ export interface CartographyPdfProps {
   sseManagerName: string;
   sseManagerRole: string;
   documentDate: string;
-}
-
-// ─── Helpers ──────────────────────────────────────────────────────────────────
-
-function sortRealisation(processes: ProcessDefinition[]): ProcessDefinition[][] {
-  const realisation = processes.filter((p) => p.type === 'realisation');
-  if (realisation.length === 0) return [];
-
-  const ordered: ProcessDefinition[] = [];
-  const remaining = [...realisation];
-
-  let current = remaining.filter(
-    (p) => !p.afterProcessId || !realisation.find((r) => r.id === p.afterProcessId),
-  );
-  while (current.length > 0 && ordered.length < realisation.length) {
-    current.forEach((p) => { if (!ordered.find((o) => o.id === p.id)) ordered.push(p); });
-    const orderedIds = ordered.map((o) => o.id);
-    current = remaining.filter(
-      (p) => !ordered.find((o) => o.id === p.id) && p.afterProcessId && orderedIds.includes(p.afterProcessId),
-    );
-  }
-  remaining.forEach((p) => { if (!ordered.find((o) => o.id === p.id)) ordered.push(p); });
-
-  const groups: ProcessDefinition[][] = [];
-  ordered.forEach((p) => {
-    if (p.parallelGroupId) {
-      const existing = groups.find((g) => g[0]?.parallelGroupId === p.parallelGroupId);
-      if (existing) { existing.push(p); return; }
-    }
-    groups.push([p]);
-  });
-  return groups;
 }
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
@@ -160,7 +129,10 @@ function CartographyDocument({
   const support = processes.filter((p) => p.type === 'support');
 
   const formattedDate = (() => {
-    try { return new Date(documentDate).toLocaleDateString('fr-FR', { day: '2-digit', month: 'long', year: 'numeric' }); }
+    try {
+      const [y, m, d] = documentDate.split('-').map(Number);
+      return new Date(y, m - 1, d).toLocaleDateString('fr-FR', { day: '2-digit', month: 'long', year: 'numeric' });
+    }
     catch { return documentDate; }
   })();
 

@@ -14,6 +14,7 @@ export default function CartographieLandingPage() {
   const [hasPurchase, setHasPurchase] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [checkingAccess, setCheckingAccess] = useState(true);
+  const [buyError, setBuyError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!session) { setCheckingAccess(false); return; }
@@ -41,6 +42,7 @@ export default function CartographieLandingPage() {
       return;
     }
     setIsLoading(true);
+    setBuyError(null);
     try {
       const { data, error } = await supabase.functions.invoke('create-checkout-session', {
         body: {
@@ -57,6 +59,7 @@ export default function CartographieLandingPage() {
       if (data?.url) window.location.href = data.url;
     } catch (e) {
       console.error(e);
+      setBuyError('Une erreur est survenue. Veuillez réessayer ou nous contacter.');
     } finally {
       setIsLoading(false);
     }
@@ -124,6 +127,11 @@ export default function CartographieLandingPage() {
                 {isLoading ? 'Redirection…' : 'Acheter — 49 € (paiement unique)'}
               </button>
             )
+          )}
+          {buyError && (
+            <p className="rounded-lg bg-red-100 px-4 py-2 text-sm font-semibold text-red-700">
+              {buyError}
+            </p>
           )}
           <p className="text-sm text-white/60">Accès à vie · Sauvegarde en ligne · 3 PDF générés</p>
         </div>

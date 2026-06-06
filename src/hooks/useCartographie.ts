@@ -51,7 +51,6 @@ function mapToDbRow(map: Partial<ProcessMap>, userId: string): Record<string, un
   if (map.phase1Completed !== undefined) row.phase_1_completed = map.phase1Completed;
   if (map.phase2Completed !== undefined) row.phase_2_completed = map.phase2Completed;
   if (map.cartographyData !== undefined) row.cartography_data = map.cartographyData;
-  if (map.id !== undefined) row.id = map.id;
   return row;
 }
 
@@ -85,13 +84,26 @@ export function useCartographie(session: Session | null): UseCartographieReturn 
   const saveMap = useCallback(async (data: Partial<ProcessMap>): Promise<ProcessMap> => {
     if (!session) throw new Error('Non connecté');
     const row = mapToDbRow(data, session.user.id);
-    const { data: saved, error: err } = await supabase
-      .from('process_maps')
-      .upsert(row, { onConflict: 'id' })
-      .select()
-      .single();
-    if (err) throw err;
-    const result = dbRowToMap(saved as Record<string, unknown>);
+    let saved: Record<string, unknown>;
+    if (data.id) {
+      const { data: updated, error: err } = await supabase
+        .from('process_maps')
+        .update(row)
+        .eq('id', data.id)
+        .select()
+        .single();
+      if (err) throw err;
+      saved = updated as Record<string, unknown>;
+    } else {
+      const { data: inserted, error: err } = await supabase
+        .from('process_maps')
+        .insert(row)
+        .select()
+        .single();
+      if (err) throw err;
+      saved = inserted as Record<string, unknown>;
+    }
+    const result = dbRowToMap(saved);
     setMap(result);
     return result;
   }, [session]);
@@ -99,6 +111,7 @@ export function useCartographie(session: Session | null): UseCartographieReturn 
   const saveSheet = useCallback(async (sheet: Omit<ProcessSheet, 'id'> & { id?: string }): Promise<ProcessSheet> => {
     const row: Record<string, unknown> = {
       map_id: sheet.mapId,
+      process_id: sheet.process.id || null,
       process_type: sheet.process.type,
       process_name: sheet.process.name,
       pilot_name: sheet.process.pilotName,
@@ -116,14 +129,56 @@ export function useCartographie(session: Session | null): UseCartographieReturn 
       documents: sheet.documents,
       revision_frequency: sheet.revisionFrequency,
     };
-    if (sheet.id !== undefined) row.id = sheet.id;
-    const { data, error: err } = await supabase
-      .from('process_sheets')
-      .upsert(row, { onConflict: 'id' })
-      .select()
-      .single();
-    if (err) throw err;
-    return { ...sheet, id: (data as Record<string, unknown>).id as string };
+
+    let savedId: string;
+
+    if (sheet.id) {
+      // Mise à jour par clé primaire
+      const { data, error: err } = await supabase
+        .from('process_sheets')
+        .update(row)
+        .eq('id', sheet.id)
+        .select('id')
+        .single();
+      if (err) throw err;
+      savedId = (data as Record<string, unknown>).id as string;
+    } else if (sheet.process.id) {
+      // Chercher une fiche existante par (map_id, process_id) pour éviter les doublons
+      const { data: existing } = await supabase
+        .from('process_sheets')
+        .select('id')
+        .eq('map_id', sheet.mapId)
+        .eq('process_id', sheet.process.id)
+        .maybeSingle();
+      if (existing) {
+        const { data, error: err } = await supabase
+          .from('process_sheets')
+          .update(row)
+          .eq('id', (existing as Record<string, unknown>).id as string)
+          .select('id')
+          .single();
+        if (err) throw err;
+        savedId = (data as Record<string, unknown>).id as string;
+      } else {
+        const { data, error: err } = await supabase
+          .from('process_sheets')
+          .insert(row)
+          .select('id')
+          .single();
+        if (err) throw err;
+        savedId = (data as Record<string, unknown>).id as string;
+      }
+    } else {
+      const { data, error: err } = await supabase
+        .from('process_sheets')
+        .insert(row)
+        .select('id')
+        .single();
+      if (err) throw err;
+      savedId = (data as Record<string, unknown>).id as string;
+    }
+
+    return { ...sheet, id: savedId };
   }, []);
 
   const getSheets = useCallback(async (mapId: string): Promise<ProcessSheet[]> => {
@@ -136,7 +191,7 @@ export function useCartographie(session: Session | null): UseCartographieReturn 
       id: row.id as string,
       mapId: row.map_id as string,
       process: {
-        id: '',
+        id: (row.process_id as string) ?? '',
         type: row.process_type as ProcessSheet['process']['type'],
         name: row.process_name as string,
         pilotName: row.pilot_name as string,

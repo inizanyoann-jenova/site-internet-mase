@@ -6,9 +6,11 @@ import { generateAndDownloadCartographyPdf } from '../../../engine/cartographie/
 export default function Step8Export({ state, onBack }: StepProps) {
   const [isGenerating, setIsGenerating] = useState(false);
   const [downloaded, setDownloaded] = useState(false);
+  const [pdfError, setPdfError] = useState<string | null>(null);
 
   const handleDownload = async () => {
     setIsGenerating(true);
+    setPdfError(null);
     try {
       await generateAndDownloadCartographyPdf({
         processes: state.processes,
@@ -22,6 +24,7 @@ export default function Step8Export({ state, onBack }: StepProps) {
       setDownloaded(true);
     } catch (e) {
       console.error('Erreur génération PDF:', e);
+      setPdfError('La génération du PDF a échoué. Veuillez réessayer.');
     } finally {
       setIsGenerating(false);
     }
@@ -55,6 +58,11 @@ export default function Step8Export({ state, onBack }: StepProps) {
             ✓ PDF téléchargé !
           </div>
         )}
+        {pdfError && (
+          <div className="rounded-lg bg-red-50 py-3 text-sm font-semibold text-red-700">
+            ✗ {pdfError}
+          </div>
+        )}
       </div>
 
       <div className="rounded-xl p-6" style={{ backgroundColor: '#f0fdf4', border: '1px solid #bbf7d0' }}>
@@ -64,13 +72,13 @@ export default function Step8Export({ state, onBack }: StepProps) {
           objectif SMART, KPIs, risques, documents associés. Elle produit les <strong>fiches de processus</strong>
           qui complètent votre dossier MASE.
         </p>
-        <a
-          href="/cartographie/wizard"
-          className="inline-block rounded-lg px-6 py-3 text-sm font-bold text-white"
+        <div
+          className="inline-block rounded-lg px-6 py-3 text-sm font-bold text-white/70 cursor-not-allowed"
           style={{ backgroundColor: '#16a34a' }}
+          title="Disponible très prochainement"
         >
-          Démarrer la Phase 2 →
-        </a>
+          Phase 2 — Bientôt disponible
+        </div>
       </div>
 
       <button

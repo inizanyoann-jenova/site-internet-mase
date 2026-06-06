@@ -47,6 +47,7 @@ export interface ProcessSheet {
 
 export interface CartographyData {
   processes: ProcessDefinition[];
+  city?: string;
 }
 
 export interface ProcessMap {
