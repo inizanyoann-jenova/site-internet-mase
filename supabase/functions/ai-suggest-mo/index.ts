@@ -1,3 +1,5 @@
+import { searchCompanyContext } from '../_shared/searchCompanyContext.ts';
+
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
@@ -9,10 +11,22 @@ Deno.serve(async (req: Request) => {
   }
 
   try {
-    const { questionType, operationType, title } = await req.json();
+    const { questionType, operationType, title, companyName, sector, city } = await req.json();
 
     const apiKey = Deno.env.get('MISTRAL_API_KEY');
     if (!apiKey) throw new Error('MISTRAL_API_KEY non configuré');
+
+    // Phase 1 : recherche web (timeout 15s, optionnelle si companyName absent)
+    const context = companyName && companyName.trim() && sector
+      ? await Promise.race([
+          searchCompanyContext(apiKey, companyName.trim(), sector, city ?? '').catch(() => ''),
+          new Promise<string>((resolve) => setTimeout(() => resolve(''), 15_000)),
+        ])
+      : '';
+
+    const contextBlock = context
+      ? `\nContexte entreprise : "${context.slice(0, 400)}"\n`
+      : '';
 
     const opLabel: Record<string, string> = {
       consignation: 'Consignation/Déconsignation',
@@ -29,18 +43,18 @@ Deno.serve(async (req: Request) => {
 
     const prompts: Record<string, string> = {
       sse: `En tant qu'expert MASE V2024 spécialisé en sécurité des chantiers, génère les consignes SSE pour le mode opératoire suivant.
-Type d'opération : ${opName} | Titre : "${title}"
+Type d'opération : ${opName} | Titre : "${title}"${contextBlock}
 Retourne UNIQUEMENT un JSON valide avec cette structure :
 {"risques":["...","..."],"reglesSecurite":["...","..."],"consignesEnv":["..."],"permisRequis":[]}
 Génère 3-4 risques réels, 3-4 règles de sécurité essentielles, 1-2 consignes environnementales.`,
 
       epi: `En tant qu'expert MASE V2024, génère la liste des EPI requis pour ce mode opératoire.
-Type d'opération : ${opName} | Titre : "${title}"
+Type d'opération : ${opName} | Titre : "${title}"${contextBlock}
 Retourne UNIQUEMENT un JSON valide : [{"designation":"...","norme":"...","obligatoire":true},...]
 Génère 5-8 EPI pertinents avec normes EN si connues.`,
 
       urgences: `En tant qu'expert MASE V2024, génère les scénarios d'urgence pour ce mode opératoire.
-Type d'opération : ${opName} | Titre : "${title}"
+Type d'opération : ${opName} | Titre : "${title}"${contextBlock}
 Retourne UNIQUEMENT un JSON valide : [{"scenario":"...","conduite":"1. ...\n2. ..."},...]
 Génère 2-3 scénarios réalistes avec conduite à tenir numérotée.`,
     };
@@ -60,9 +74,7 @@ Génère 2-3 scénarios réalistes avec conduite à tenir numérotée.`,
       }),
     });
 
-    if (!response.ok) {
-      throw new Error(`Mistral API error: ${response.status}`);
-    }
+    if (!response.ok) throw new Error(`Mistral API error: ${response.status}`);
 
     const data = await response.json();
     const suggestion = data.choices?.[0]?.message?.content ?? '';
