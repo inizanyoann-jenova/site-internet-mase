@@ -72,6 +72,9 @@ export interface AiSuggestMoPayload {
   questionType: 'sse' | 'epi' | 'urgences';
   operationType: OperationType;
   title: string;
+  companyName?: string;
+  sector?: string;
+  city?: string;
 }
 
 export interface AiSuggestMoResult {

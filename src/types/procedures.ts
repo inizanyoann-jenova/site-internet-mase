@@ -83,6 +83,7 @@ export interface GenerateProcedureStepsPayload {
   sector: string;
   processType?: string;
   companyName?: string;
+  city?: string;
 }
 
 export interface GenerateProcedureStepsResult {
@@ -94,6 +95,8 @@ export interface AiSuggestProcedurePayload {
   title: string;
   sector: string;
   processParent?: string;
+  companyName?: string;
+  city?: string;
 }
 
 export interface AiSuggestProcedureResult {
