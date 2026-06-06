@@ -37,8 +37,10 @@ export default function Step3Steps({ state, update, onNext, onBack, isSaving, pr
     try {
       const result = await procedure.callGenerateSteps({
         description: aiDesc,
-        sector: 'BTP / Maintenance industrielle',
+        sector: state.sector || 'BTP / Maintenance industrielle',
         processType: state.processParent,
+        companyName: state.companyName || undefined,
+        city: state.city || undefined,
       });
       update({ steps: result.steps });
       setShowAiInput(false);

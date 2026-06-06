@@ -108,6 +108,43 @@ export default function Step1General({ state, update, onNext, onBack, isSaving }
         </div>
       </div>
 
+        <div className="mt-4 border-t border-gray-100 pt-4">
+          <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-gray-400">
+            Entreprise (optionnel — améliore les suggestions IA)
+          </p>
+          <div className="flex flex-col gap-3">
+            <div>
+              <label className={labelCls}>Nom de l'entreprise</label>
+              <input
+                className={inputCls}
+                value={state.companyName}
+                onChange={(e) => update({ companyName: e.target.value })}
+                placeholder="ex: Atexia Projets"
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className={labelCls}>Secteur d'activité</label>
+                <input
+                  className={inputCls}
+                  value={state.sector}
+                  onChange={(e) => update({ sector: e.target.value })}
+                  placeholder="ex: BTP — Travaux électriques"
+                />
+              </div>
+              <div>
+                <label className={labelCls}>Ville</label>
+                <input
+                  className={inputCls}
+                  value={state.city}
+                  onChange={(e) => update({ city: e.target.value })}
+                  placeholder="ex: Lyon"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+
       <div className="mt-8 flex justify-between">
         <button onClick={onBack} className="rounded-xl border border-gray-200 px-6 py-3 text-sm font-semibold text-gray-500 hover:bg-gray-50">← Retour</button>
         <button onClick={() => onNext()} disabled={!canNext || isSaving}

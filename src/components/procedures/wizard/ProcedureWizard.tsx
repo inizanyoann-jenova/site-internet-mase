@@ -21,6 +21,9 @@ interface Props {
 
 export type WizardState = Omit<ProcedureDoc, 'id' | 'userId' | 'createdAt' | 'updatedAt'> & {
   savedDocId?: string;
+  companyName: string;
+  sector: string;
+  city: string;
 };
 
 export interface WizardStepProps {
@@ -57,6 +60,9 @@ const EMPTY_STATE: WizardState = {
   revisions: [{ id: crypto.randomUUID(), version: 'V1.0', date: new Date().toISOString().split('T')[0], auteur: '', nature: 'Création initiale' }],
   revisionFrequency: 'Annuelle',
   phaseCompleted: false,
+  companyName: '',
+  sector: '',
+  city: '',
 };
 
 function docToState(doc: ProcedureDoc): WizardState {

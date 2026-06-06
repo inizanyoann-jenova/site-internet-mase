@@ -12,8 +12,10 @@ export default function Step2Context({ state, update, onNext, onBack, isSaving, 
       const result = await procedure.callAiSuggest({
         questionType: type,
         title: state.title,
-        sector: 'BTP / Maintenance industrielle',
+        sector: state.sector || 'BTP / Maintenance industrielle',
         processParent: state.processParent,
+        companyName: state.companyName || undefined,
+        city: state.city || undefined,
       });
       if (type === 'objective') update({ objective: result.suggestion });
       else update({ kpi: result.suggestion });
