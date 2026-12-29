@@ -1,5 +1,5 @@
 import { useContext, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Navigate } from 'react-router-dom';
 import type { Session } from '@supabase/supabase-js';
 import { SessionContext } from '../contexts/SessionContext';
 import { useModeOperatoire } from '../hooks/useModeOperatoire';
@@ -10,15 +10,11 @@ type Screen = 'list' | 'wizard';
 
 export default function MoWizardPage() {
   const session = useContext(SessionContext) as Session | null;
-  const navigate = useNavigate();
   const mo = useModeOperatoire(session);
   const [screen, setScreen] = useState<Screen>('list');
   const [editDocId, setEditDocId] = useState<string | undefined>();
 
-  if (!session) {
-    navigate('/modes-operatoires');
-    return null;
-  }
+  if (!session) return <Navigate to="/modes-operatoires" replace />;
 
   if (screen === 'wizard') {
     return (

@@ -1,6 +1,6 @@
 // src/pages/ProceduresWizardPage.tsx
 import { useContext, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Navigate } from 'react-router-dom';
 import type { Session } from '@supabase/supabase-js';
 import { SessionContext } from '../contexts/SessionContext';
 import { useProcedure } from '../hooks/useProcedure';
@@ -11,15 +11,11 @@ type Screen = 'list' | 'wizard';
 
 export default function ProceduresWizardPage() {
   const session = useContext(SessionContext) as Session | null;
-  const navigate = useNavigate();
   const procedure = useProcedure(session);
   const [screen, setScreen] = useState<Screen>('list');
   const [editDocId, setEditDocId] = useState<string | undefined>();
 
-  if (!session) {
-    navigate('/procedures');
-    return null;
-  }
+  if (!session) return <Navigate to="/procedures" replace />;
 
   const handleExportJSON = () => {
     const blob = new Blob([JSON.stringify(procedure.docs, null, 2)], { type: 'application/json' });

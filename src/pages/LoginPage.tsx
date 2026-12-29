@@ -36,7 +36,9 @@ export default function LoginPage() {
   const googleEnabled = useGoogleEnabled();
   const [email, setEmail] = useState('');
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent'>('idle');
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(
+    params.get('lien') === 'expire' ? 'Ce lien a expiré ou a déjà servi. Demandez-en un nouveau.' : null,
+  );
 
   if (session) return <Navigate to={returnPath} replace />;
 
