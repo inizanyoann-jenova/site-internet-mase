@@ -1,3 +1,4 @@
+import { requireUser } from '../_shared/requireUser.ts';
 // supabase/functions/reformulate-smart/index.ts
 
 const corsHeaders = {
@@ -17,6 +18,9 @@ Deno.serve(async (req) => {
   }
 
   try {
+    const denied = await requireUser(req);
+    if (denied) return denied;
+
     const { rawObjective, processName, sector }: RequestBody = await req.json();
 
     if (!rawObjective || !processName) {

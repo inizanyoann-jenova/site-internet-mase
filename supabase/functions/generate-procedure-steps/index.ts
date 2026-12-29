@@ -1,3 +1,4 @@
+import { requireUser } from '../_shared/requireUser.ts';
 import { searchCompanyContext } from '../_shared/searchCompanyContext.ts';
 
 const corsHeaders = {
@@ -31,6 +32,9 @@ Deno.serve(async (req: Request) => {
   }
 
   try {
+    const denied = await requireUser(req);
+    if (denied) return denied;
+
     const { description, sector, processType, companyName, city } = await req.json();
 
     if (!description || !sector) {

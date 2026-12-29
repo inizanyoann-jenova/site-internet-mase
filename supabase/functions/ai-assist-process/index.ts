@@ -1,3 +1,4 @@
+import { requireUser } from '../_shared/requireUser.ts';
 // supabase/functions/ai-assist-process/index.ts
 
 const corsHeaders = {
@@ -44,6 +45,9 @@ Deno.serve(async (req) => {
   }
 
   try {
+    const denied = await requireUser(req);
+    if (denied) return denied;
+
     const body: RequestBody = await req.json();
     const { questionType, processName, sector } = body;
 

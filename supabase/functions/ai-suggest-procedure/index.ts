@@ -1,3 +1,4 @@
+import { requireUser } from '../_shared/requireUser.ts';
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
@@ -9,6 +10,9 @@ Deno.serve(async (req: Request) => {
   }
 
   try {
+    const denied = await requireUser(req);
+    if (denied) return denied;
+
     const { questionType, title, sector, processParent } = await req.json();
 
     const apiKey = Deno.env.get('MISTRAL_API_KEY');

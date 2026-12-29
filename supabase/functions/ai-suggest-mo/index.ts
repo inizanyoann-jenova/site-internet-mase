@@ -1,3 +1,4 @@
+import { requireUser } from '../_shared/requireUser.ts';
 import { searchCompanyContext } from '../_shared/searchCompanyContext.ts';
 
 const corsHeaders = {
@@ -11,6 +12,9 @@ Deno.serve(async (req: Request) => {
   }
 
   try {
+    const denied = await requireUser(req);
+    if (denied) return denied;
+
     const { questionType, operationType, title, companyName, sector, city } = await req.json();
 
     const apiKey = Deno.env.get('MISTRAL_API_KEY');

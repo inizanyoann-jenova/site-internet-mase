@@ -1,3 +1,4 @@
+import { requireUser } from '../_shared/requireUser.ts';
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
@@ -168,6 +169,9 @@ Deno.serve(async (req) => {
   }
 
   try {
+    const denied = await requireUser(req);
+    if (denied) return denied;
+
     const body: RequestBody = await req.json();
     const { companyName, sector, city } = body;
 
