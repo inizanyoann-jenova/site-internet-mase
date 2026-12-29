@@ -15,8 +15,6 @@ import {
   Zap,
   Bell,
   ChevronRight,
-  Users,
-  Star,
 } from 'lucide-react';
 import { NotifyModal } from '../components/NotifyModal';
 
@@ -327,9 +325,7 @@ export default function HomePage() {
           style={{ maxWidth: 900 }}
         >
           {[
-            { icon: Users, text: '+200 entreprises accompagnées' },
             { icon: Award, text: 'Conforme MASE V2024' },
-            { icon: Star, text: 'Note 4.9/5 par nos clients' },
             { icon: Shield, text: 'Données hébergées en Europe' },
           ].map(({ icon: Icon, text }) => (
             <div key={text} className="flex items-center gap-2">
