@@ -174,7 +174,7 @@ export default function PlanPreventionPage() {
           suite={['Relisez-le avec toutes les entreprises et faites-le signer avant le début des travaux.', ...(raisons.length ? ["L'entreprise utilisatrice informe par écrit l'inspection du travail de l'ouverture des travaux."] : []), 'Présentez-le à chaque intervenant et faites signer la liste.', 'Gardez-le sur place et mettez-le à jour à chaque changement.']}>
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 18 }}>
             <button type="button" className="du-btn alt" onClick={() => update((d) => ({ version: d.version + 1, date: aujourdhui(), etape: 3 }))}>Mettre à jour (version {doc.version + 1})</button>
-            <button type="button" className="du-btn alt" onClick={() => { if (window.confirm('Commencer un nouveau plan ? Celui-ci sera effacé de cet appareil. Vérifiez que vous l’avez téléchargé.')) update((d) => { const moi = d.role === 'EE' ? d.exterieures[0]?.representant : d.utilisatrice.representant; const neuf = nouveauPlan({ entreprise: d.entreprise, metier: d.metier, responsable: moi ?? '', risques: [] }); return { ...neuf, ...changerRole(neuf, d.role) }; }); }}>Commencer un nouveau plan</button>
+            <button type="button" className="du-btn alt" onClick={() => { if (window.confirm('Commencer un nouveau plan ? Celui-ci sera effacé. Vérifiez que vous l’avez téléchargé.')) update((d) => { const moi = d.role === 'EE' ? d.exterieures[0]?.representant : d.utilisatrice.representant; const neuf = nouveauPlan({ entreprise: d.entreprise, metier: d.metier, responsable: moi ?? '', risques: [] }); return { ...neuf, ...changerRole(neuf, d.role) }; }); }}>Commencer un nouveau plan</button>
           </div>
         </Final>
       ),

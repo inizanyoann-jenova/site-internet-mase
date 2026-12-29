@@ -100,7 +100,7 @@ export default function VisitePage() {
           resume={`${doc.lieu} : ${observes(doc).length} points observés, ${ecarts.length} écart${ecarts.length > 1 ? 's' : ''}, ${doc.positifs.length} point${doc.positifs.length > 1 ? 's' : ''} positif${doc.positifs.length > 1 ? 's' : ''}.`}
           principal={{ label: 'Télécharger le compte rendu', creer: async () => (await import('../engine/chantier/VisitePdf')).telechargerVisite(doc) }}
           suite={["Partagez le résultat avec l'équipe visitée, en commençant par le positif.", "Reportez les actions dans votre plan d'actions et notez la date de réalisation.", "Variez les lieux, les équipes et les activités : l'audit regarde si toute l'entreprise est couverte."]}>
-          <button type="button" className="du-btn alt" style={{ marginTop: 18 }} onClick={() => { if (window.confirm('Commencer une nouvelle visite ? Celle-ci sera effacée de cet appareil. Vérifiez que vous l’avez téléchargée.')) { update(visiteSuivante(doc)); setAspect('humain'); } }}>Commencer une nouvelle visite</button>
+          <button type="button" className="du-btn alt" style={{ marginTop: 18 }} onClick={() => { if (window.confirm('Commencer une nouvelle visite ? Celle-ci sera effacée. Vérifiez que vous l’avez téléchargée.')) { update(visiteSuivante(doc)); setAspect('humain'); } }}>Commencer une nouvelle visite</button>
         </Final>
       ),
     },

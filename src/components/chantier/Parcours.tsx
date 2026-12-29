@@ -8,6 +8,7 @@ import './chantier.css';
 const MESSAGES: Record<EtatBrouillon, string> = {
   vide: '',
   appareil: 'Enregistré sur cet appareil',
+  compte: 'Enregistré dans votre compte',
   echec: 'Non enregistré : gardez cette page ouverte',
 };
 

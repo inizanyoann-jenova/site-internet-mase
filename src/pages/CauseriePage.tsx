@@ -106,7 +106,7 @@ export default function CauseriePage() {
           resume={`« ${doc.titre} », ${doc.points.length} point${doc.points.length > 1 ? 's' : ''} à aborder, ${doc.participants.length} participant${doc.participants.length > 1 ? 's' : ''}.`}
           principal={{ label: 'Télécharger la causerie', creer: async () => (await import('../engine/chantier/CauseriePdf')).telechargerCauserie(doc) }}
           suite={['Faites signer la feuille de présence à la fin de l’échange.', 'Dites à l’équipe ce que deviennent ses remontées.', "Classez le document signé : il prouve à l'audit que vos animations ont lieu."]}>
-          <button type="button" className="du-btn alt" style={{ marginTop: 18 }} onClick={() => { if (window.confirm('Préparer une nouvelle causerie ? Celle-ci sera effacée de cet appareil. Vérifiez que vous l’avez téléchargée.')) update(causerieSuivante(doc)); }}>Préparer la causerie suivante</button>
+          <button type="button" className="du-btn alt" style={{ marginTop: 18 }} onClick={() => { if (window.confirm('Préparer une nouvelle causerie ? Celle-ci sera effacée. Vérifiez que vous l’avez téléchargée.')) update(causerieSuivante(doc)); }}>Préparer la causerie suivante</button>
         </Final>
       ),
     },
