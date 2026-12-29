@@ -7,6 +7,7 @@ import { supabase } from './lib/supabase';
 import { SessionContext } from './contexts/SessionContext';
 import App from './App';
 import HomePage from './pages/HomePage';
+import LoginPage from './pages/LoginPage';
 import MatricePage from './pages/MatricePage';
 import DashboardPage from './pages/DashboardPage';
 import DashboardOnboardingPage from './pages/DashboardOnboardingPage';
@@ -56,6 +57,7 @@ function Root() {
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<HomePage />} />
+          <Route path="/connexion" element={<LoginPage />} />
           <Route path="/outil" element={<App />} />
           <Route path="/matrice-polyvalence" element={<MatricePage />} />
           <Route path="/dashboard" element={<DashboardPage session={session} />} />

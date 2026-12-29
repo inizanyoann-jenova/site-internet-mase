@@ -2,6 +2,7 @@
 import { useState, useEffect, useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { Session } from '@supabase/supabase-js';
+import { goToLogin } from '../lib/login';
 import { supabase } from '../lib/supabase';
 import { SessionContext } from '../contexts/SessionContext';
 import { PAYMENT_SUSPENDED } from '../lib/paymentConfig';
@@ -38,7 +39,7 @@ export default function CartographieLandingPage() {
 
   const handleBuy = async () => {
     if (!session) {
-      await supabase.auth.signInWithOAuth({ provider: 'google' });
+      goToLogin();
       return;
     }
     setIsLoading(true);
@@ -81,7 +82,7 @@ export default function CartographieLandingPage() {
           <span className="text-sm text-white/70">{session.user.email}</span>
         ) : (
           <button
-            onClick={() => supabase.auth.signInWithOAuth({ provider: 'google' })}
+            onClick={() => goToLogin()}
             className="text-sm text-white/70 hover:text-white"
           >
             Se connecter

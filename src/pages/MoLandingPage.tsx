@@ -2,7 +2,7 @@ import { useContext, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { Session } from '@supabase/supabase-js';
 import { SessionContext } from '../contexts/SessionContext';
-import { supabase } from '../lib/supabase';
+import { goToLogin } from '../lib/login';
 
 const FEATURES = [
   { icon: '📋', title: 'Logigramme technicien', desc: 'Logigramme SVG séquentiel par phases (Préparation / Exécution / Fin de tâche), imprimable A5.' },
@@ -18,12 +18,9 @@ export default function MoLandingPage() {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
 
-  const handleAccess = async () => {
+  const handleAccess = () => {
     if (!session) {
-      await supabase.auth.signInWithOAuth({
-        provider: 'google',
-        options: { redirectTo: `${window.location.origin}/modes-operatoires/nouveau` },
-      });
+      goToLogin('/modes-operatoires/nouveau');
       return;
     }
     setLoading(true);
@@ -63,7 +60,7 @@ export default function MoLandingPage() {
           className="rounded-2xl px-10 py-4 text-lg font-bold text-white shadow-lg transition hover:opacity-90 disabled:opacity-60"
           style={{ backgroundColor: 'var(--mase-primary)' }}
         >
-          {loading ? 'Chargement…' : session ? 'Accéder à mes modes opératoires →' : 'Commencer — Connexion Google →'}
+          {loading ? 'Chargement…' : session ? 'Accéder à mes modes opératoires →' : 'Commencer →'}
         </button>
       </div>
 
