@@ -1,8 +1,9 @@
 // Entreprise inventée, pour les tests et les aperçus.
-import type { AccueilDoc, CauserieDoc, PreventionDoc, VisiteDoc } from '../../types/chantier';
+import type { AccueilDoc, AuditDoc, CauserieDoc, PreventionDoc, VisiteDoc } from '../../types/chantier';
 import { CIRCULATION, REGLES, interditsPour, nouvelAccueil, nouvelArrivant, rexPour, trierRisques } from './accueil';
 import { choisirTheme, nouvelleCauserie } from './causerie';
 import type { Profil } from './commun';
+import { aTravailler, nouvelAudit, toutes } from './audit';
 import { INSPECTION, INSTRUCTIONS, INTERFERENCES, MATERIEL, MOYENS, nouveauPlan, nouvelleExterieure, nouvelleInterference } from './prevention';
 import { POSITIFS, nouvelleVisite, pointsPour } from './visite';
 
@@ -67,4 +68,13 @@ export function exemplePlan(): PreventionDoc {
     materiel: MATERIEL.slice(0, 4), instructions: INSTRUCTIONS, commandement: "Chaque chef d'équipe dirige ses salariés. Andréa Boyer coordonne les travaux avec la production et peut les arrêter. Pendant le levage, Jo Rivière dirige seul la manœuvre.",
     alerte: 'poste 18 du site, puis 15 ou 112', secouristes: 'Andréa Boyer (site), Sacha Robert (Électricité Océan)', rassemblement: 'Parking nord', moyens: MOYENS.slice(0, 4), date: '2027-01-22',
   };
+}
+
+export function exempleAudit(): AuditDoc {
+  const doc: AuditDoc = { ...nouvelAudit(PROFIL), date: '2027-01-11', situations: ['client', 'interim', 'soustraitance'], precedent: { date: '2026-10-05', score: 41 } };
+  const non = ['objectifs', 'culture-mesure', 'rex', 'seuils', 'audit-systeme', 'audit-axes', 'audit-actions', 'veille', 'st-compensation', 'exposition', 'bilan-terrain'];
+  const partiel = ['indicateurs', 'plan', 'animation', 'parrain-choix', 'connaissances', 'analyse-tache', 'application', 'mise-au-travail', 'bilan-chantier', 'analyse-evenement', 'visites-frequence', 'bilan-objectifs', 'evolution-plan', 'communication'];
+  doc.reponses = Object.fromEntries(toutes(doc).map((q) => [q.id, non.includes(q.id) ? 'non' : partiel.includes(q.id) ? 'partiel' : 'oui']));
+  doc.suivi = Object.fromEntries(aTravailler(doc).slice(0, 8).map((q, i) => [q.id, { pilote: i % 2 ? 'Sacha Robert' : 'Camille Payet', echeance: i < 4 ? '2027-02-15' : '2027-03-31' }]));
+  return doc;
 }

@@ -118,3 +118,17 @@ export interface PreventionDoc extends DocChantier {
   version: number;
   date: string;
 }
+
+// Audit à blanc
+export type Situation = 'interim' | 'soustraitance' | 'client' | 'pret' | 'certifie';
+export type ReponseAudit = 'oui' | 'partiel' | 'non';
+export interface AuditDoc extends DocChantier {
+  responsable: string;
+  date: string;
+  /** Ce qui concerne l'entreprise ; les questions des autres situations ne sont pas posées. */
+  situations: Situation[];
+  reponses: Record<string, ReponseAudit>;
+  suivi: Record<string, { pilote: string; echeance: string }>;
+  /** Résultat de l'audit à blanc précédent, pour montrer les progrès. */
+  precedent: { date: string; score: number } | null;
+}

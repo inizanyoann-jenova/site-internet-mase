@@ -18,11 +18,26 @@ import {
   MessagesSquare,
   ClipboardCheck,
   Handshake,
+  ListChecks,
   ChevronRight,
 } from 'lucide-react';
 
 /* ── Données outils ─────────────────────────────────────────────────── */
 const TOOLS_AVAILABLE = [
+  {
+    id: 'audit',
+    icon: ListChecks,
+    label: 'Audit à blanc',
+    badge: 'Commencez ici',
+    badgeColor: '#14532d',
+    desc: 'Ce qui est prêt, ce qui manque et par quoi commencer avant l’audit MASE',
+    price: 'Inclus',
+    priceSub: 'avec un compte',
+    to: '/audit-a-blanc',
+    accentBg: '#f0fdf4',
+    accentBorder: '#bbf7d0',
+    accentIcon: '#166534',
+  },
   {
     id: 'document-unique',
     icon: ShieldAlert,

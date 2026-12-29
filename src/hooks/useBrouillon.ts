@@ -2,11 +2,11 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { PROFIL_VIDE, type Profil } from '../engine/chantier/commun';
 import type { DocChantier } from '../types/chantier';
 
-export type Outil = 'accueil' | 'causerie' | 'visite' | 'prevention';
+export type Outil = 'accueil' | 'causerie' | 'visite' | 'prevention' | 'audit';
 export type EtatBrouillon = 'vide' | 'appareil' | 'echec';
 export type Maj<T> = (patch: Partial<T> | ((d: T) => Partial<T>)) => void;
 
-const OUTILS: Outil[] = ['accueil', 'causerie', 'visite', 'prevention'];
+const OUTILS: Outil[] = ['accueil', 'causerie', 'visite', 'prevention', 'audit'];
 /** Une clé par compte : le travail d'une personne n'apparaît jamais chez une autre. */
 const cle = (outil: Outil, userId: string | null) => `certifmase-${outil}:${userId ?? 'anonyme'}`;
 

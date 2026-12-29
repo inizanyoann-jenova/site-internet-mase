@@ -4,7 +4,10 @@ import { METIERS, RISQUES } from '../duerp/library';
 import { conseilsAccueil, manquesAccueil, nouvelAccueil, questionnaire, trierRisques } from './accueil';
 import { PROFIL_VIDE, risquesDuMetier } from './commun';
 import { causerieSuivante, choisirTheme, manquesCauserie, nouvelleCauserie } from './causerie';
-import { exempleAccueil, exempleCauserie, exemplePlan, exempleVisite } from './exemples';
+import { aTravailler, auditSuivant, manquesAudit, nouvelAudit, score, toutes } from './audit';
+import { AXES } from './audit-questions';
+import type { ReponseAudit } from '../../types/chantier';
+import { exempleAccueil, exempleAudit, exempleCauserie, exemplePlan, exempleVisite } from './exemples';
 import { TRAVAUX_DANGEREUX, changerRole, interferencesPour, manquesPrevention, nomPropre, nouveauPlan, raisonsEcrit } from './prevention';
 import { conseilsVisite, enEcart, manquesVisite, nouvelleVisite, pointsPour } from './visite';
 import { FICHES_ENVIRONNEMENT, fichesPour, getFiche } from './fiches';
@@ -117,5 +120,41 @@ describe('plan de prévention', () => {
   it('adapte les risques au métier', () => {
     expect(interferencesPour('btp').some((i) => i.id === 'fouille')).toBe(true);
     expect(interferencesPour('bureau').some((i) => i.id === 'fouille')).toBe(false);
+  });
+});
+
+describe('audit à blanc', () => {
+  const ids = AXES.flatMap((a) => a.questions.map((q) => q.id));
+  it('couvre chaque numéro du référentiel une seule fois', () => {
+    // Nombre de questions par chapitre du questionnaire officiel 2024 (267 au total).
+    const officiel: Record<string, number> = { '1.1': 3, '1.2': 6, '1.3': 8, '1.4': 8, '1.5': 17, '1.6.1': 5, '1.6.2': 3, '1.7': 10, '2.1': 13, '2.2.1': 9, '2.2.2': 9, '2.2.3': 9, '2.3': 8, '3.1': 15, '3.2': 25, '3.3': 24, '3.4': 13, '4.1': 21, '4.2': 14, '4.3': 16, '5.1': 23, '5.2': 8 };
+    expect(Object.values(officiel).reduce((a, b) => a + b)).toBe(267);
+    const cites = AXES.flatMap((a) => a.questions).flatMap((q) => q.refs.split(', ').flatMap((r) => {
+      const [de, a = de] = r.split(' à ');
+      const chap = de.slice(0, de.lastIndexOf('.'));
+      const n = (x: string) => Number(x.slice(x.lastIndexOf('.') + 1));
+      return Array.from({ length: n(a) - n(de) + 1 }, (_, i) => `${chap}.${n(de) + i}`);
+    }));
+    const attendus = Object.entries(officiel).flatMap(([c, n]) => Array.from({ length: n }, (_, i) => `${c}.${i + 1}`));
+    expect([...cites].sort()).toEqual(attendus.sort());
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+  it('ne pose que les questions utiles et compte les points', () => {
+    const vide = nouvelAudit(PROFIL_VIDE);
+    expect(toutes(vide).some((q) => q.si)).toBe(false);
+    const rep = (r: ReponseAudit) => ({ ...vide, reponses: Object.fromEntries(toutes(vide).map((q) => [q.id, r])) });
+    expect([score(toutes(vide), vide), score(toutes(vide), rep('oui')), score(toutes(vide), rep('partiel')), score(toutes(vide), rep('non'))]).toEqual([0, 100, 50, 0]);
+    expect(aTravailler(rep('oui'))).toEqual([]);
+    expect(aTravailler(rep('non'))[0].id).toBe('application');
+  });
+  it('bloque tant que toutes les questions n’ont pas de réponse', () => {
+    const doc = exempleAudit();
+    expect(manquesAudit(doc).every((m) => !m)).toBe(true);
+    const { politique: _retiree, ...reste } = doc.reponses;
+    expect(manquesAudit({ ...doc, reponses: reste })[1]).toBe('Encore 1 question.');
+  });
+  it('garde le résultat précédent quand on recommence', () => {
+    const doc = exempleAudit();
+    expect(auditSuivant(doc).precedent).toEqual({ date: doc.date, score: score(toutes(doc), doc) });
   });
 });

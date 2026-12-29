@@ -12,6 +12,8 @@ export const C = {
 
 const REMPLACEMENTS: [RegExp, string][] = [
   [/[→➜]/g, '>'], [/[↕↔]/g, '-'], [/≥/g, '>='], [/≤/g, '<='], [/[\u202f\u2007]/g, '\u00a0'], [/\u2011/g, '-'],
+  // Espaces insécables du français : pas de « ? » ni de « % » seul en début de ligne.
+  [/ (?=[?!:;%»])/g, '\u00a0'], [/« /g, '«\u00a0'],
   [/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, ''],
 ];
 

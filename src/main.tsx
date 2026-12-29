@@ -13,6 +13,7 @@ import AccueilPage from './pages/AccueilPage';
 import CauseriePage from './pages/CauseriePage';
 import VisitePage from './pages/VisitePage';
 import PlanPreventionPage from './pages/PlanPreventionPage';
+import AuditBlancPage from './pages/AuditBlancPage';
 import MatricePage from './pages/MatricePage';
 import DashboardPage from './pages/DashboardPage';
 import DashboardOnboardingPage from './pages/DashboardOnboardingPage';
@@ -68,6 +69,7 @@ function Root() {
           <Route path="/causerie" element={<CauseriePage />} />
           <Route path="/visite-terrain" element={<VisitePage />} />
           <Route path="/plan-de-prevention" element={<PlanPreventionPage />} />
+          <Route path="/audit-a-blanc" element={<AuditBlancPage />} />
           <Route path="/outil" element={<App />} />
           <Route path="/matrice-polyvalence" element={<MatricePage />} />
           <Route path="/dashboard" element={<DashboardPage session={session} />} />

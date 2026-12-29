@@ -13,8 +13,9 @@ import { PROCEDURE_TEMPLATES } from '../../types/procedures';
 import { AccueilDocument } from '../chantier/AccueilPdf';
 import { CauserieDocument } from '../chantier/CauseriePdf';
 import { PreventionDocument } from '../chantier/PreventionPdf';
+import { AuditDocument } from '../chantier/AuditPdf';
 import { VisiteDocument } from '../chantier/VisitePdf';
-import { exempleAccueil, exempleCauserie, exemplePlan, exempleVisite } from '../chantier/exemples';
+import { exempleAccueil, exempleAudit, exempleCauserie, exemplePlan, exempleVisite } from '../chantier/exemples';
 import { AXIS_TEXTS, BLOCKS } from '../blocks';
 import { CartographyDocument } from '../cartographie/renderCartographyPdf';
 import { computeIndicators } from '../indicators';
@@ -53,6 +54,7 @@ const documents: [string, ReactElement][] = [
   ['causerie', createElement(CauserieDocument, { doc: exempleCauserie() })],
   ['visite-terrain', createElement(VisiteDocument, { doc: exempleVisite() })],
   ['plan-de-prevention', createElement(PreventionDocument, { doc: exemplePlan() })],
+  ['audit-a-blanc', createElement(AuditDocument, { doc: exempleAudit() })],
   ['matrice', createElement(MatricePDF, { data: DEMO_DATA })],
 ];
 
