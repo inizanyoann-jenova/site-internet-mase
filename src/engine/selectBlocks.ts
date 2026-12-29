@@ -39,8 +39,9 @@ export function selectBlocks(
 
     // Génération des axes prioritaires.
     if (section === 'axes_prioritaires') {
-      for (const p of ind.priorities) {
-        const text = axisTexts[p.theme];
+      // Un thème peut ressortir dans plusieurs domaines : son texte n'apparaît qu'une fois.
+      for (const theme of new Set(ind.priorities.map((p) => p.theme))) {
+        const text = axisTexts[theme];
         if (text) result.push({ section, text });
       }
     }

@@ -1,9 +1,13 @@
 import {
   AlignmentType,
+  BorderStyle,
   Document,
+  Footer,
   HeadingLevel,
   Packer,
+  PageNumber,
   Paragraph,
+  ShadingType,
   TextRun,
 } from 'docx';
 import type { CompanyInfo, Section, SelectedBlock } from './types';
@@ -12,9 +16,9 @@ import type { CompanyInfo, Section, SelectedBlock } from './types';
 const SECTION_TITLES: Record<Section, string> = {
   preambule: 'Préambule',
   principes: 'Nos principes essentiels en matière de SSE',
-  engagement_securite: 'Nos engagements — Sécurité',
-  engagement_sante: 'Nos engagements — Santé',
-  engagement_environnement: 'Nos engagements — Environnement',
+  engagement_securite: 'Nos engagements pour la sécurité',
+  engagement_sante: 'Nos engagements pour la santé',
+  engagement_environnement: "Nos engagements pour l'environnement",
   axes_prioritaires: 'Nos axes prioritaires',
   amelioration_continue: "Notre démarche d'amélioration continue",
   diffusion: 'Diffusion de la politique',
@@ -67,16 +71,19 @@ export function buildPolicyDocument(
       alignment: AlignmentType.CENTER,
       children: [
         new TextRun({
-          text: 'POLITIQUE SANTÉ, SÉCURITÉ ET ENVIRONNEMENT',
+          text: 'Politique santé, sécurité et environnement',
           bold: true,
-          size: 32,
+          size: 40,
+          color: 'FFFFFF',
         }),
       ],
-      spacing: { after: 160 },
+      shading: { type: ShadingType.CLEAR, fill: '14532D', color: 'auto' },
+      border: { bottom: { style: BorderStyle.SINGLE, size: 36, color: 'F5B301', space: 0 } },
+      spacing: { before: 0, after: 280 },
     }),
     new Paragraph({
       alignment: AlignmentType.CENTER,
-      children: [new TextRun({ text: company.name, bold: true, size: 26 })],
+      children: [new TextRun({ text: company.name, bold: true, size: 32 })],
       spacing: { after: 80 },
     }),
     new Paragraph({
@@ -127,15 +134,29 @@ export function buildPolicyDocument(
     new Paragraph({
       children: [
         new TextRun({
-          text: "Pour la direction de l'entreprise — (signature)",
+          text: "Pour la direction de l'entreprise (signature)",
           italics: true,
         }),
       ],
     }),
   );
 
+  const pied = new Footer({
+    children: [new Paragraph({
+      alignment: AlignmentType.CENTER,
+      children: [new TextRun({ children: [`Politique SSE, ${company.name}, page `, PageNumber.CURRENT, ' sur ', PageNumber.TOTAL_PAGES], size: 17, color: '52655A' })],
+    })],
+  });
+
   return new Document({
-    sections: [{ children: body }],
+    title: `Politique SSE, ${company.name}`,
+    styles: {
+      default: {
+        document: { run: { font: 'Calibri', size: 22, color: '10241A' } },
+        heading1: { run: { font: 'Calibri', size: 28, bold: true, color: '14532D' } },
+      },
+    },
+    sections: [{ children: body, footers: { default: pied } }],
   });
 }
 

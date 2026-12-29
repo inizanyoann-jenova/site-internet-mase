@@ -1294,6 +1294,21 @@ create policy "Logos : gestion par l'admin"
     )
   );
 
+-- Document Unique : un document par utilisateur, stocké en JSON.
+create table if not exists duerp_docs (
+  user_id    uuid primary key references auth.users on delete cascade,
+  data       jsonb not null,
+  updated_at timestamptz not null default now()
+);
+
+alter table duerp_docs enable row level security;
+
+drop policy if exists "CRUD par propriétaire" on duerp_docs;
+create policy "CRUD par propriétaire"
+  on duerp_docs for all
+  using (auth.uid() = user_id)
+  with check (auth.uid() = user_id);
+
 -- 4. Droits d'accès explicites : certains nouveaux projets Supabase ne les
 --    accordent plus par défaut. Les règles RLS continuent de filtrer les lignes.
 grant usage on schema public to anon, authenticated, service_role;

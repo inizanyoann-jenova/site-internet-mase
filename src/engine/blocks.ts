@@ -23,7 +23,7 @@ export const BLOCKS: Block[] = [
     section: 'preambule',
     tone: 'structuration',
     text:
-      "{{name}}, entreprise du secteur {{sector}} ({{headcount}}), exerce ses activités de {{activities}}. " +
+      "{{name}}, entreprise du secteur {{sector}} (effectif : {{headcount}}), exerce les activités suivantes : {{activities}}. " +
       "La direction fait de la santé, de la sécurité et de la protection de l'environnement (SSE) une priorité " +
       "et engage l'entreprise dans une démarche structurée de prévention et d'amélioration de ses pratiques. " +
       "Consciente que la maîtrise des risques conditionne autant la protection des personnes que la pérennité " +
@@ -35,7 +35,7 @@ export const BLOCKS: Block[] = [
     section: 'preambule',
     tone: 'mature',
     text:
-      "{{name}}, entreprise du secteur {{sector}} ({{headcount}}), exerce ses activités de {{activities}}. " +
+      "{{name}}, entreprise du secteur {{sector}} (effectif : {{headcount}}), exerce les activités suivantes : {{activities}}. " +
       "La santé, la sécurité et la protection de l'environnement (SSE) sont au cœur de notre culture d'entreprise. " +
       "Forte d'une démarche de prévention déjà engagée, la direction réaffirme son ambition de viser l'excellence " +
       "SSE et de consolider durablement ses résultats. Elle s'engage à maintenir et à renforcer les moyens humains, " +

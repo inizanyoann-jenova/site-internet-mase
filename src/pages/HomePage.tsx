@@ -13,15 +13,86 @@ import {
   Shield,
   Award,
   Zap,
-  Bell,
+  ShieldAlert,
+  HardHat,
+  MessagesSquare,
+  ClipboardCheck,
+  Handshake,
   ChevronRight,
 } from 'lucide-react';
-import { NotifyModal } from '../components/NotifyModal';
-
-type ModalState = { toolName: string; toolSlug: string } | null;
 
 /* ── Données outils ─────────────────────────────────────────────────── */
 const TOOLS_AVAILABLE = [
+  {
+    id: 'document-unique',
+    icon: ShieldAlert,
+    label: 'Document Unique (DUERP)',
+    badge: 'Nouveau',
+    badgeColor: '#7c3aed',
+    desc: 'Risques proposés selon votre métier, évaluation guidée et plan d’actions, PDF prêt à signer',
+    price: 'Inclus',
+    priceSub: 'avec un compte',
+    to: '/document-unique',
+    accentBg: '#fffbeb',
+    accentBorder: '#fde68a',
+    accentIcon: '#b45309',
+  },
+  {
+    id: 'accueil',
+    icon: HardHat,
+    label: 'Accueil sécurité',
+    badge: 'Nouveau',
+    badgeColor: '#7c3aed',
+    desc: 'Livret, questionnaire et attestation pour chaque nouvel arrivant',
+    price: 'Inclus',
+    priceSub: 'avec un compte',
+    to: '/accueil-securite',
+    accentBg: '#fffbeb',
+    accentBorder: '#fde68a',
+    accentIcon: '#b45309',
+  },
+  {
+    id: 'causerie',
+    icon: MessagesSquare,
+    label: 'Causerie sécurité',
+    badge: 'Nouveau',
+    badgeColor: '#7c3aed',
+    desc: 'Thème prêt à animer selon votre métier, avec la feuille de présence',
+    price: 'Inclus',
+    priceSub: 'avec un compte',
+    to: '/causerie',
+    accentBg: '#fffbeb',
+    accentBorder: '#fde68a',
+    accentIcon: '#b45309',
+  },
+  {
+    id: 'visite',
+    icon: ClipboardCheck,
+    label: 'Visite de terrain',
+    badge: 'Nouveau',
+    badgeColor: '#7c3aed',
+    desc: 'Liste à cocher, constats et actions à suivre après chaque visite',
+    price: 'Inclus',
+    priceSub: 'avec un compte',
+    to: '/visite-terrain',
+    accentBg: '#fffbeb',
+    accentBorder: '#fde68a',
+    accentIcon: '#b45309',
+  },
+  {
+    id: 'prevention',
+    icon: Handshake,
+    label: 'Plan de prévention',
+    badge: 'Nouveau',
+    badgeColor: '#7c3aed',
+    desc: 'Entreprises, risques croisés, mesures et secours, prêt à signer ensemble',
+    price: 'Inclus',
+    priceSub: 'avec un compte',
+    to: '/plan-de-prevention',
+    accentBg: '#fffbeb',
+    accentBorder: '#fde68a',
+    accentIcon: '#b45309',
+  },
   {
     id: 'sse',
     icon: FileText,
@@ -154,7 +225,6 @@ const FEATURES = [
 
 /* ── Composant ──────────────────────────────────────────────────────── */
 export default function HomePage() {
-  const [modal, setModal] = useState<ModalState>(null);
 
   return (
     <div className="min-h-screen" style={{ backgroundColor: '#f8fafc', fontFamily: 'system-ui, -apple-system, sans-serif' }}>
@@ -366,69 +436,6 @@ export default function HomePage() {
                 />
               );
             })}
-
-            {/* Document Unique — bientôt */}
-            <div
-              style={{
-                backgroundColor: '#fff',
-                border: '1.5px solid #e2e8f0',
-                borderRadius: 16,
-                padding: 28,
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 12,
-                opacity: 0.75,
-              }}
-            >
-              <div
-                style={{
-                  width: 44, height: 44, borderRadius: 12,
-                  backgroundColor: '#f1f5f9',
-                  display: 'flex', alignItems: 'center', justifyContent: 'center',
-                }}
-              >
-                <FileQuestion size={22} color="#94a3b8" strokeWidth={1.8} />
-              </div>
-              <div>
-                <span
-                  style={{
-                    display: 'inline-block',
-                    backgroundColor: '#f1f5f9',
-                    color: '#94a3b8',
-                    fontSize: 11,
-                    fontWeight: 700,
-                    padding: '3px 10px',
-                    borderRadius: 999,
-                    marginBottom: 8,
-                  }}
-                >
-                  Bientôt disponible
-                </span>
-                <h3 style={{ fontSize: 15, fontWeight: 700, color: '#334155', margin: 0 }}>
-                  Document Unique
-                </h3>
-                <p style={{ fontSize: 13, color: '#94a3b8', marginTop: 4, lineHeight: 1.5 }}>
-                  Évaluation des risques professionnels (DUERP)
-                </p>
-              </div>
-              <button
-                onClick={() => setModal({ toolName: 'Document Unique', toolSlug: 'document-unique' })}
-                style={{
-                  display: 'inline-flex', alignItems: 'center', gap: 6,
-                  marginTop: 'auto',
-                  fontSize: 13, fontWeight: 700,
-                  color: '#166534',
-                  backgroundColor: 'transparent',
-                  border: '1.5px solid #166534',
-                  borderRadius: 8,
-                  padding: '9px 16px',
-                  cursor: 'pointer',
-                  width: 'fit-content',
-                }}
-              >
-                <Bell size={14} /> Me notifier
-              </button>
-            </div>
           </div>
         </div>
       </section>
@@ -662,14 +669,6 @@ export default function HomePage() {
         </div>
       </footer>
 
-      {/* ── Modal notification ──────────────────────────────────────── */}
-      {modal && (
-        <NotifyModal
-          toolName={modal.toolName}
-          toolSlug={modal.toolSlug}
-          onClose={() => setModal(null)}
-        />
-      )}
     </div>
   );
 }

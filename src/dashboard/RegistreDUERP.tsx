@@ -3,6 +3,8 @@ import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Plus, Trash2, AlertOctagon, RefreshCw, Shield, Filter, X, Save, Archive, RotateCcw, Eye, ListPlus } from 'lucide-react';
 import { supabase } from '../lib/supabase';
+import { FAMILLES } from '../engine/duerp/library';
+import { calcCR, getCoeff, getNiveau as getCInfo } from '../engine/duerp/scoring';
 
 interface Props {
   companyId: string;
@@ -37,29 +39,6 @@ interface Risque {
 }
 
 const LISTE_UT = ['Atelier Production', 'Magasin / Logistique', 'Bureaux Administratifs', 'Maintenance', 'Chantier / Déplacement', 'Accueil / Réception', 'Direction'];
-const FAMILLES = ['Chutes de plain-pied', 'Chutes de hauteur', 'Manutention manuelle', 'Risques mécaniques', 'Risques électriques', 'Risques chimiques', 'Risques biologiques', 'Ambiances physiques', 'Incendie / ATEX', 'Risques ergonomiques', 'Risques psychosociaux', 'Circulation / Déplacements', 'Co-activité', 'Autre'];
-
-function getCoeff(epc: boolean, orga: boolean, epi: boolean): number {
-  if (epc && orga && epi) return 0.30;
-  if (epc && orga) return 0.40;
-  if (epc && epi) return 0.45;
-  if (orga && epi) return 0.60;
-  if (epc) return 0.50;
-  if (orga) return 0.70;
-  if (epi) return 0.80;
-  return 1.00;
-}
-
-function calcCR(g: number, p: number, epc: boolean, orga: boolean, epi: boolean): number {
-  return Math.max(1, Math.round(g * p * getCoeff(epc, orga, epi)));
-}
-
-function getCInfo(score: number): { label: string; color: string; bg: string; border: string } {
-  if (score >= 13) return { label: 'Inacceptable',   color: '#991b1b', bg: '#fef2f2', border: '#fecaca' };
-  if (score >= 9)  return { label: 'Action requise', color: '#9a3412', bg: '#ffedd5', border: '#fb923c' };
-  if (score >= 5)  return { label: 'À surveiller',   color: '#92400e', bg: '#fefce8', border: '#fde047' };
-  return              { label: 'Acceptable',         color: '#166534', bg: '#f0fdf4', border: '#86efac' };
-}
 
 function toPdcaPrefill(row: Risque) {
   const cr = row.criticite_resid ?? row.criticite ?? 1;

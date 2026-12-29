@@ -1,0 +1,49 @@
+@import '../duerp/duerp.css';
+
+/* Compléments du pack chantier au style du Document Unique. */
+.du-stack > * + * { margin-top: 26px; }
+.du-stack h2 { font-size: 26px; margin: 0 0 6px; }
+.du-main p.du-sub { margin: 0 0 12px; color: var(--soft); font-size: 16px; }
+.du-area { min-height: 84px; resize: vertical; }
+.du-add { display: flex; gap: 8px; align-items: end; max-width: 620px; }
+.du-add .du-field { flex: 1; }
+.du-add .du-btn { padding: 12px 16px; flex: none; }
+.du-check { display: flex; gap: 12px; align-items: flex-start; width: 100%; text-align: left; background: #fff; border: 2px solid var(--line); border-radius: 8px; padding: 11px 14px; }
+.du-check + .du-check { margin-top: 8px; }
+.du-check .du-tick { order: -1; margin: 0; }
+.du-check[aria-pressed='true'] { border-color: var(--green); background: #eef6f0; }
+.du-tag { display: inline-block; border-radius: 4px; padding: 1px 8px; font-size: 13px; font-weight: 700; background: #e6ece6; color: var(--ink); }
+.du-pick .du-tag, .du-point .du-tag { color: var(--ink); font-size: 13px; }
+.du-tag.sante { background: #dbeafe; color: #1e3a8a; }
+.du-tag.environnement { background: #d5f0dc; color: #14532d; }
+.du-tag.securite { background: #fdeebf; color: #6b4300; }
+.du-item { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 18px; }
+.du-item + .du-item { margin-top: 12px; }
+.du-item-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.du-item-head h3 { font-size: 22px; margin: 0; }
+.du-icon { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 8px; background: none; color: var(--soft); }
+.du-icon:hover { background: #fef2f2; color: #991b1b; }
+.du-point { display: flex; gap: 14px; align-items: center; justify-content: space-between; background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+.du-point + .du-point { margin-top: 8px; }
+.du-point p { margin: 4px 0 0; font-weight: 600; }
+.du-choix { display: flex; gap: 6px; flex: none; }
+.du-choix button { border: 2px solid var(--line); background: #fff; border-radius: 8px; padding: 9px 13px; font-weight: 600; font-size: 15px; min-height: 44px; }
+.du-choix button[aria-pressed='true'].ok { background: var(--green); border-color: var(--green); color: #fff; }
+.du-choix button[aria-pressed='true'].ko { background: #991b1b; border-color: #991b1b; color: #fff; }
+.du-choix button[aria-pressed='true'].neutre { background: var(--ink); border-color: var(--ink); color: #fff; }
+.du-info { background: #eef6f0; border-left: 6px solid var(--green); border-radius: 6px; padding: 14px 18px; }
+.du-main p.du-info { margin: 0; }
+.du-second { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 14px; }
+.du-choice-title { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: baseline; }
+
+@media (max-width: 760px) {
+  .du-point { flex-direction: column; align-items: stretch; }
+  .du-choix button { flex: 1; }
+  .du-add { flex-wrap: wrap; }
+  .du-add .du-field { flex-basis: 100%; }
+}
+.du-chip[aria-checked='true'] { border-color: var(--green); background: #e3f1e7; font-weight: 600; }
+.du-alert li + li { margin-top: 8px; }
+.du-mesure { display: grid; grid-template-columns: minmax(0, 1fr) 230px; gap: 8px; align-items: stretch; margin-top: 8px; }
+.du-mesure .du-input { margin: 0; }
+@media (max-width: 760px) { .du-mesure { grid-template-columns: 1fr; gap: 4px; } }

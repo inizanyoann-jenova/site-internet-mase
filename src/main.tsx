@@ -8,6 +8,11 @@ import { SessionContext } from './contexts/SessionContext';
 import App from './App';
 import HomePage from './pages/HomePage';
 import LoginPage from './pages/LoginPage';
+import DuerpPage from './pages/DuerpPage';
+import AccueilPage from './pages/AccueilPage';
+import CauseriePage from './pages/CauseriePage';
+import VisitePage from './pages/VisitePage';
+import PlanPreventionPage from './pages/PlanPreventionPage';
 import MatricePage from './pages/MatricePage';
 import DashboardPage from './pages/DashboardPage';
 import DashboardOnboardingPage from './pages/DashboardOnboardingPage';
@@ -58,6 +63,11 @@ function Root() {
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/connexion" element={<LoginPage />} />
+          <Route path="/document-unique" element={<DuerpPage />} />
+          <Route path="/accueil-securite" element={<AccueilPage />} />
+          <Route path="/causerie" element={<CauseriePage />} />
+          <Route path="/visite-terrain" element={<VisitePage />} />
+          <Route path="/plan-de-prevention" element={<PlanPreventionPage />} />
           <Route path="/outil" element={<App />} />
           <Route path="/matrice-polyvalence" element={<MatricePage />} />
           <Route path="/dashboard" element={<DashboardPage session={session} />} />
